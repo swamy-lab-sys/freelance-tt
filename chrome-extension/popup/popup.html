@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreelanceFlow</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Loading State -->
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Not Logged In State -->
+  <div id="auth-view" class="view hidden">
+    <div class="header">
+      <h1>FreelanceFlow</h1>
+      <p class="tagline">Track time. Generate reports. Get paid.</p>
+    </div>
+
+    <div class="auth-container">
+      <div class="tabs">
+        <button class="tab active" data-tab="login">Login</button>
+        <button class="tab" data-tab="register">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <input type="email" id="login-email" placeholder="Email" required>
+        </div>
+        <div class="form-group">
+          <input type="password" id="login-password" placeholder="Password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Login</button>
+        <p class="form-note">Free forever. Upgrade anytime.</p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden">
+        <div class="form-group">
+          <input type="text" id="register-name" placeholder="Full Name" required>
+        </div>
+        <div class="form-group">
+          <input type="email" id="register-email" placeholder="Email" required>
+        </div>
+        <div class="form-group">
+          <input type="password" id="register-password" placeholder="Password" minlength="8" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Account</button>
+        <p class="form-note">No credit card required.</p>
+      </form>
+
+      <div id="auth-error" class="error hidden"></div>
+    </div>
+  </div>
+
+  <!-- Main App View -->
+  <div id="app-view" class="view hidden">
+    <div class="header">
+      <div class="user-info">
+        <div class="avatar" id="user-avatar"></div>
+        <div>
+          <div class="user-name" id="user-name"></div>
+          <div class="plan-badge" id="plan-badge">Free Plan</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="settings-btn" title="Settings">⚙️</button>
+    </div>
+
+    <!-- Feature Tabs -->
+    <div class="feature-tabs">
+      <button class="feature-tab active" data-feature="time">⏱️ Time</button>
+      <button class="feature-tab" data-feature="todos">✓ To-Dos</button>
+      <button class="feature-tab" data-feature="reminders">🔔 Reminders</button>
+      <button class="feature-tab" data-feature="notes">📝 Notes</button>
+    </div>
+
+    <!-- TIME TRACKING SECTION -->
+    <div id="time-section" class="feature-section active">
+    <!-- Active Session Display -->
+    <div id="active-session" class="session-card hidden">
+      <div class="session-info">
+        <div class="status-indicator active"></div>
+        <div>
+          <div class="session-project" id="session-project">Working on...</div>
+          <div class="session-task" id="session-task"></div>
+        </div>
+      </div>
+      <div class="session-timer" id="session-timer">00:00:00</div>
+      <button class="btn btn-danger" id="stop-btn">Stop</button>
+    </div>
+
+    <!-- Manual Tracking -->
+    <div class="tracking-section">
+      <h3>Start Manual Tracking</h3>
+      <form id="manual-tracking-form">
+        <div class="form-group">
+          <input type="text" id="task-name" placeholder="What are you working on?" required>
+        </div>
+        <div class="form-group">
+          <select id="project-select" required>
+            <option value="">Select Project</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="start-btn">
+          ▶ Start Tracking
+        </button>
+      </form>
+    </div>
+
+    <!-- Today's Stats -->
+    <div class="stats-section">
+      <h3>Today's Summary</h3>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-value" id="today-time">0h 0m</div>
+          <div class="stat-label">Total Time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="today-sessions">0</div>
+          <div class="stat-label">Sessions</div>
+        </div>
+      </div>
+
+      <!-- Empty State for No Data -->
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">📝</div>
+        <p class="empty-text">No time tracked yet today</p>
+        <p class="empty-hint">Start tracking manually or browse to begin</p>
+      </div>
+
+      <div class="project-breakdown" id="project-breakdown"></div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="actions-section">
+      <button class="btn btn-secondary btn-block" id="generate-report-btn">
+        ✨ Generate AI Report
+      </button>
+      <div class="action-row">
+        <button class="btn btn-outline" id="export-csv-btn">Export CSV</button>
+        <button class="btn btn-outline" id="view-history-btn">View History</button>
+      </div>
+    </div>
+
+    <!-- Upgrade CTA (Free Plan Only) -->
+    <div id="upgrade-cta" class="upgrade-banner hidden">
+      <p><strong>Unlock unlimited projects & AI reports</strong></p>
+      <button class="btn btn-accent" id="upgrade-btn">Upgrade to Pro - ₹299/mo</button>
+    </div>
+    </div>
+    <!-- END TIME TRACKING SECTION -->
+
+    <!-- TO-DOS SECTION -->
+    <div id="todos-section" class="feature-section">
+      <div class="quick-add-section">
+        <h3>Quick Add To-Do</h3>
+        <form id="quick-todo-form">
+          <div class="form-group">
+            <input type="text" id="todo-title" placeholder="What needs to be done?" required maxlength="200">
+          </div>
+          <div class="form-row">
+            <select id="todo-priority" class="form-select-small">
+              <option value="low">Low Priority</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Add Task</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="items-section">
+        <h3>Today's Tasks</h3>
+        <div id="todos-list" class="items-list">
+          <div class="loading-state">Loading tasks...</div>
+        </div>
+        <button class="btn btn-outline btn-block" id="view-all-todos-btn" style="margin-top: 12px;">
+          View All Tasks →
+        </button>
+      </div>
+    </div>
+
+    <!-- REMINDERS SECTION -->
+    <div id="reminders-section" class="feature-section">
+      <div class="quick-add-section">
+        <h3>Quick Add Reminder</h3>
+        <form id="quick-reminder-form">
+          <div class="form-group">
+            <input type="text" id="reminder-title" placeholder="Remind me to..." required maxlength="200">
+          </div>
+          <div class="form-row">
+            <input type="datetime-local" id="reminder-time" class="form-input-small" required>
+            <button type="submit" class="btn btn-primary btn-sm">Add Reminder</button>
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="reminder-vip">
+            <span>⭐ Mark as VIP (persistent notification)</span>
+          </label>
+        </form>
+      </div>
+
+      <div class="items-section">
+        <h3>Upcoming Reminders</h3>
+        <div id="reminders-list" class="items-list">
+          <div class="loading-state">Loading reminders...</div>
+        </div>
+        <button class="btn btn-outline btn-block" id="view-all-reminders-btn" style="margin-top: 12px;">
+          View All Reminders →
+        </button>
+      </div>
+    </div>
+
+    <!-- NOTES SECTION -->
+    <div id="notes-section" class="feature-section">
+      <div class="quick-add-section">
+        <h3>Quick Note</h3>
+        <form id="quick-note-form">
+          <div class="form-group">
+            <input type="text" id="note-title" placeholder="Note title" required maxlength="200">
+          </div>
+          <div class="form-group">
+            <textarea id="note-content" placeholder="Write your note here... (supports markdown)" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Save Note</button>
+        </form>
+      </div>
+
+      <div class="items-section">
+        <h3>Pinned Notes</h3>
+        <div id="notes-list" class="items-list">
+          <div class="loading-state">Loading notes...</div>
+        </div>
+        <button class="btn btn-outline btn-block" id="view-all-notes-btn" style="margin-top: 12px;">
+          View All Notes →
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Report Generated Modal -->
+  <div id="report-modal" class="modal hidden">
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close">×</button>
+      <h2>✨ AI Report Generated</h2>
+      <div id="report-content" class="report-preview"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="copy-report-btn">📋 Copy to Clipboard</button>
+        <button class="btn btn-secondary" id="download-pdf-btn">📄 Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

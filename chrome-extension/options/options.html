@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreelanceFlow Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>FreelanceFlow</h1>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="nav-item" data-tab="projects">📁 Projects</button>
+        <button class="nav-item" data-tab="history">🕐 Time History</button>
+        <button class="nav-item" data-tab="reports">📄 Reports</button>
+        <button class="nav-item" data-tab="settings">⚙️ Settings</button>
+        <button class="nav-item" data-tab="billing">💳 Billing</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="avatar" id="sidebar-avatar"></div>
+          <div>
+            <div class="user-name" id="sidebar-name"></div>
+            <div class="plan-badge" id="sidebar-plan">Free Plan</div>
+          </div>
+        </div>
+        <button class="btn-logout" id="logout-btn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- Dashboard Tab -->
+      <div class="tab-content active" data-tab="dashboard">
+        <div class="page-header">
+          <h2>Dashboard</h2>
+          <p>Your time tracking overview</p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card-large">
+            <div class="stat-label">This Week</div>
+            <div class="stat-value" id="week-total">0h 0m</div>
+            <div class="stat-change">+12% from last week</div>
+          </div>
+          <div class="stat-card-large">
+            <div class="stat-label">This Month</div>
+            <div class="stat-value" id="month-total">0h 0m</div>
+            <div class="stat-change">3 active projects</div>
+          </div>
+          <div class="stat-card-large">
+            <div class="stat-label">All Time</div>
+            <div class="stat-value" id="alltime-total">0h 0m</div>
+            <div class="stat-change">Since you started</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Recent Activity</h3>
+            <div id="recent-activity"></div>
+          </div>
+          <div class="card">
+            <h3>Top Projects This Month</h3>
+            <div id="top-projects"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projects Tab -->
+      <div class="tab-content" data-tab="projects">
+        <div class="page-header">
+          <div>
+            <h2>Projects</h2>
+            <p>Organize your work by projects</p>
+          </div>
+          <button class="btn btn-primary" id="add-project-btn">+ New Project</button>
+        </div>
+
+        <div id="projects-list" class="projects-grid"></div>
+
+        <!-- Add/Edit Project Modal -->
+        <div id="project-modal" class="modal hidden">
+          <div class="modal-content">
+            <h3 id="project-modal-title">New Project</h3>
+            <form id="project-form">
+              <div class="form-group">
+                <label>Project Name *</label>
+                <input type="text" id="project-name" required>
+              </div>
+              <div class="form-group">
+                <label>Client Name</label>
+                <input type="text" id="project-client">
+              </div>
+              <div class="form-group">
+                <label>Hourly Rate (₹)</label>
+                <input type="number" id="project-rate" min="0" step="100">
+              </div>
+              <div class="form-group">
+                <label>Color</label>
+                <div class="color-picker">
+                  <input type="color" id="project-color" value="#10b981">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>URL Patterns (one per line)</label>
+                <textarea id="project-urls" rows="3" placeholder="example.com&#10;github.com/user/repo"></textarea>
+                <small>Auto-track time when visiting these URLs</small>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-project-btn">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Project</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Tab -->
+      <div class="tab-content" data-tab="history">
+        <div class="page-header">
+          <div>
+            <h2>Time History</h2>
+            <p>View and manage your time entries</p>
+          </div>
+          <div class="filters">
+            <select id="history-filter">
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="all">All Time</option>
+            </select>
+            <button class="btn btn-outline" id="export-history-btn">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Project</th>
+                <th>Task</th>
+                <th>Duration</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Reports Tab -->
+      <div class="tab-content" data-tab="reports">
+        <div class="page-header">
+          <div>
+            <h2>AI Reports</h2>
+            <p>Generate professional client-ready reports</p>
+          </div>
+          <button class="btn btn-primary" id="new-report-btn">✨ Generate Report</button>
+        </div>
+
+        <div class="report-config card">
+          <h3>Report Settings</h3>
+          <form id="report-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Time Period</label>
+                <select id="report-period">
+                  <option value="today">Today</option>
+                  <option value="yesterday">Yesterday</option>
+                  <option value="week">This Week</option>
+                  <option value="month">This Month</option>
+                  <option value="custom">Custom Range</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Report Style</label>
+                <select id="report-style">
+                  <option value="professional">Professional</option>
+                  <option value="detailed">Detailed</option>
+                  <option value="summary">Summary</option>
+                  <option value="invoice">Invoice Format</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Generate Report</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Recent Reports</h3>
+          <div id="reports-list"></div>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div class="tab-content" data-tab="settings">
+        <div class="page-header">
+          <h2>Settings</h2>
+          <p>Customize your tracking preferences</p>
+        </div>
+
+        <div class="card">
+          <h3>Tracking Settings</h3>
+          <form id="settings-form">
+            <div class="setting-item">
+              <div>
+                <label>Enable Automatic Tracking</label>
+                <small>Track time automatically based on active tab</small>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-auto-track" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <label>Idle Time Detection (minutes)</label>
+                <small>Pause tracking after this period of inactivity</small>
+              </div>
+              <input type="number" id="setting-idle-time" min="1" max="60" value="5">
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <label>Work Hours Only</label>
+                <small>Only track during specified work hours</small>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-work-hours">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Work Start Time</label>
+                <input type="time" id="setting-work-start" value="09:00">
+              </div>
+              <div class="form-group">
+                <label>Work End Time</label>
+                <input type="time" id="setting-work-end" value="18:00">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Billing Tab -->
+      <div class="tab-content" data-tab="billing">
+        <div class="page-header">
+          <h2>Billing & Subscription</h2>
+          <p>Manage your subscription plan</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="pricing-card">
+            <div class="plan-name">Free</div>
+            <div class="plan-price">₹0<span>/forever</span></div>
+            <ul class="plan-features">
+              <li>✓ 3 Projects</li>
+              <li>✓ 100 entries/month</li>
+              <li>✓ 5 AI reports/month</li>
+              <li>✓ CSV export</li>
+              <li>✗ PDF export</li>
+              <li>✗ API access</li>
+            </ul>
+            <button class="btn btn-outline" disabled>Current Plan</button>
+          </div>
+
+          <div class="pricing-card featured">
+            <div class="badge">Most Popular</div>
+            <div class="plan-name">Pro Monthly</div>
+            <div class="plan-price">₹299<span>/month</span></div>
+            <ul class="plan-features">
+              <li>✓ Unlimited projects</li>
+              <li>✓ Unlimited entries</li>
+              <li>✓ Unlimited AI reports</li>
+              <li>✓ PDF & CSV export</li>
+              <li>✓ API access</li>
+              <li>✓ Priority support</li>
+            </ul>
+            <button class="btn btn-primary" id="upgrade-monthly-btn">Upgrade Now</button>
+          </div>
+
+          <div class="pricing-card">
+            <div class="badge">Best Value</div>
+            <div class="plan-name">Pro Lifetime</div>
+            <div class="plan-price">₹2,999<span>/one-time</span></div>
+            <ul class="plan-features">
+              <li>✓ Everything in Pro</li>
+              <li>✓ Pay once, use forever</li>
+              <li>✓ All future updates</li>
+              <li>✓ Lifetime support</li>
+              <li>✓ Early access to features</li>
+            </ul>
+            <button class="btn btn-accent" id="upgrade-lifetime-btn">Get Lifetime Access</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="options.js" type="module"></script>
+</body>
+</html>
